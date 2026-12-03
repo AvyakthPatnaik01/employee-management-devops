@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -38,11 +39,30 @@ pipeline {
                 sh 'docker compose config -q'
             }
         }
+
+        stage('Deploy Application') {
+            steps {
+                sh '''
+                    docker compose -p employee-management-devops up -d --build
+                '''
+                echo 'Application deployed successfully!'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    docker compose -p employee-management-devops ps
+                    curl -f http://localhost:8080/
+                    curl -f http://localhost:8080/api/employees
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Docker images built successfully!'
+            echo 'CI/CD pipeline completed successfully!'
         }
         failure {
             echo 'Pipeline failed. Check Console Output.'
