@@ -4,30 +4,48 @@ pipeline {
     stages {
         stage('Verify Project Files') {
             steps {
-                echo 'Checking Employee Management project files...'
                 sh '''
                     test -f backend/app.py
                     test -f backend/Dockerfile
                     test -f frontend/index.html
+                    test -f frontend/Dockerfile
                     test -f docker-compose.yml
-                    echo "All required project files are present."
                 '''
+                echo 'Project files verified successfully'
             }
         }
 
-        stage('Check Git') {
+        stage('Check Docker') {
             steps {
-                sh 'git --version'
+                sh 'docker version'
+            }
+        }
+
+        stage('Build Backend Image') {
+            steps {
+                sh 'docker build -t employee-backend:jenkins ./backend'
+            }
+        }
+
+        stage('Build Frontend Image') {
+            steps {
+                sh 'docker build -t employee-frontend:jenkins ./frontend'
+            }
+        }
+
+        stage('Validate Docker Compose') {
+            steps {
+                sh 'docker compose config -q'
             }
         }
     }
 
     post {
         success {
-            echo 'Employee Management CI pipeline completed successfully!'
+            echo 'Docker images built successfully!'
         }
         failure {
-            echo 'Pipeline failed. Please check the build console output.'
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
