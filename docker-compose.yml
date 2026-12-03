@@ -1,0 +1,46 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: employee-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: employee-api
+    ports:
+      - "5000:5000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_USER: employee_user
+      DB_PASSWORD: employee_pass123
+      DB_NAME: employee_db
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    container_name: employee-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass123
+      MYSQL_DATABASE: employee_db
+      MYSQL_USER: employee_user
+      MYSQL_PASSWORD: employee_pass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_pass123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
